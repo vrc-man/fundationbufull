@@ -1,193 +1,79 @@
-# TLM Chest Compat
+# Fundationbufull
 
-A Forge mod for Minecraft 1.20.1 that extends [Touhou Little Maid](https://github.com/TartaricAcid/TouhouLittleMaid) with inventory management, baubles, and Sophisticated Backpacks integration.
+一个 Forge 1.20.1 玩家饰品模组。提供 Player Immortal Charm（玩家无敌饰品），免疫所有伤害、负面效果、装备破坏，附带飞行/水上行走/岩浆行走/反伤等功能。
 
-## Items
+## 物品
 
-All items are available in the creative tab **TLM Chest Compat**. Use `/give @p tlmchestcompat:<id>` to obtain via command.
+仅一个物品，在创造模式标签 **Fundationbufull** 中获取：
 
-| # | Item | ID | Recipe | Get Command |
-|---|---|---|---|---|
-| 1 | **Info Scanner** | `info_scanner` | 无序合成：指南针 + 糖 | `/give @p tlmchestcompat:info_scanner` |
-| 2 | **Backpack Storage Core** | `backpack_bauble` | 有序合成：末影珍珠（左上）+ 烈焰棒（右下） | `/give @p tlmchestcompat:backpack_bauble` |
-| 3 | **Kill-Proof Charm** | `true_immortal_bauble` | 无序合成：`vefc:maid_immortal_charm` + 下界之星 | `/give @p tlmchestcompat:true_immortal_bauble` |
-| 4 | **Effect Immune Charm** | `effect_immune_bauble` | 有序合成：牛奶桶（上中）+ 发酵蛛眼（左中）+ 末影珍珠（中中）+ 糖（下中） | `/give @p tlmchestcompat:effect_immune_bauble` |
-| 5 | **Storage Marker** | `storage_marker` | 无序合成：末影箱 + 末影珍珠 | `/give @p tlmchestcompat:storage_marker` |
-| 6 | **Player Immortal Charm** | `player_immortal_bauble` | ❌ 无配方，仅创造/命令 | `/give @p tlmchestcompat:player_immortal_bauble` |
-| 7 | **Maid Reflect Bauble** | `maid_reflect_bauble` | ❌ 无配方，仅创造/命令 | `/give @p tlmchestcompat:maid_reflect_bauble` |
+| 物品 | ID | 配方 |
+|------|-----|------|
+| **Player Immortal Charm** | `player_immortal_bauble` | ❌ 无配方，仅 `/give @p fundationbufull:player_immortal_bauble` 或创造模式 |
 
-## Features
+**佩戴位置**：Curios charm/belt/back 槽位，或主手/副手/背包任意位置均可生效
 
-### ① Info Scanner — 信息扫描器
+## 功能
 
-**获取方式**：合成（指南针 + 糖）或 `/give @p tlmchestcompat:info_scanner`
-
-| 交互 | 效果 |
-|---|---|
-| **右键女仆** | 打开信息面板：UUID、血量、护甲、韧性、伤害、全部 13 项成长属性、进食次数 |
-| **潜行+右键女仆（创造模式）** | 全部成长属性 +9000（同时写入实体属性，无需重启） |
-| **右键空气** | 打开 HUD 配置界面 |
-| **面板按钮** | [HUD设置]、[复制UUID]、[槽位锁定]（6×6 开关网格） |
-| **HUD 追踪** | 扫描女仆后自动追踪；面板内 [追踪] 按钮可切换 |
-
-### ② Backpack Storage Core — 背饰背包核心
-
-**获取方式**：合成（末影珍珠 + 烈焰棒 对角摆放）或 `/give @p tlmchestcompat:backpack_bauble`
-
-- **条件**：女仆 Curios **背** 饰槽必须装有精妙背包（Sophisticated Backpack）
-- **自动存入**：每 1 秒将女仆物品栏物品存入背包（跳过锁定槽位）
-- **自动取食**：女仆饥饿时从背包提取食物喂食
-- **优先级**：背包满了且有 Storage Marker 时，自动降级到容器
-
-### ③ Kill-Proof Charm — Kill不死护符
-
-**获取方式**：合成（`vefc:maid_immortal_charm` + 下界之星）或 `/give @p tlmchestcompat:true_immortal_bauble`
-
-- **完全免伤**：`IMaidBauble.onDeath()` + `LivingHurtEvent` 双层拦截，阻挡包括 `/kill` 在内的所有伤害
-- **心跳复活**：每 tick 检查血量，<=0 时立即恢复满血
-- **注意**：已被 **女仆反伤护符** 完全取代（后者多了负面免疫、抗击退、可调反伤）
-
-### ④ Effect Immune Charm — 状态免疫护符
-
-**获取方式**：合成（牛奶桶 + 发酵蛛眼 + 末影珍珠 + 糖）或 `/give @p tlmchestcompat:effect_immune_bauble`
-
-- 每 tick 清除 3 种负面效果：失明（BLINDNESS）、挖掘疲劳（DIG_SLOWDOWN）、缓慢（MOVEMENT_SLOWDOWN）
-
-### ⑤ Storage Marker — 存储标记
-
-**获取方式**：合成（末影箱 + 末影珍珠）或 `/give @p tlmchestcompat:storage_marker`
-
-| 交互 | 效果 |
-|---|---|
-| **潜行+右键容器** | 绑定/解绑容器（箱子、桶等有库存能力的方块） |
-| **潜行+右键空气** | 解绑当前容器 |
-| **右键空气** | 打开过滤 GUI（3×3 网格，Shift+点击添加/移除物品，白名单/黑名单切换） |
-| **自动存入** | 每 3 秒将女仆物品栏物品存入绑定容器（跳过锁定槽位） |
-| **自动取食** | 女仆饥饿时从容器提取食物 |
-| **物品补充** | 女仆物品栏某物品 <4 个时，从容器的过滤列表中补充到 16 个 |
-| **事件驱动** | 监听 `MaidRequestItemEvent`——女仆 AI 需要种子/箭等时自动从容器提取 |
-| **背包优先** | 同时装有背饰背包核心时，仅在背包满后激活 |
-
-### ⑥ Player Immortal Charm — 玩家无敌饰品
-
-**获取方式**：❌ 无配方，仅 `/give @p tlmchestcompat:player_immortal_bauble` 或创造模式
-
-**佩戴位置**：Curios charm/belt/back 槽位，或主手/副手/背包任意位置
+### 核心防护（无需配置，一直生效）
 
 | 功能 | 说明 |
-|---|---|
-| **完全免伤** | 取消所有伤害包括 `/kill` |
-| **常驻 Buff** | 每 tick 施加：饱和 IV、再生 II、吸收 IV、防火、水下呼吸、抗性 IV |
-| **负面免疫** | 每 tick 清除 11 种 DEBUFF：中毒、凋零、缓慢、挖掘疲劳、失明、饥饿、虚弱、漂浮、霉运、不祥之兆、黑暗 |
-| **夜视** | 可在配置界面开关 |
-| **抗击退** | 100% 抗击退（每 tick 强制） |
-| **右键空气** | 打开配置界面：飞行开关 + 飞行速度（0.5x~10x）+ 缓降开关 + 夜视开关 + 反伤倍率（0x~10x，步进 0.5） |
-| **反伤机制** | 倍率 > 0 时，将所受伤害 × 倍率反伤为魔法伤害 + 攻击者着火（倍率 × 2 秒） |
+|------|------|
+| **完全免伤** | 取消所有伤害包括 `/kill`，包括弹幕模组、L2Hostility 等任何通过 `hurt()` 的伤害 |
+| **常驻 Buff** | 饱和 IV、再生 II、吸收 IV、防火、水下呼吸、抗性 IV |
+| **负面免疫** | 清除全部原版 DEBUFF + 动态检测清除各类模组负面效果 |
+| **100% 抗击退** | 强制抗性 + 事件拦截 |
+| **装备修复** | 每 tick 把装备耐久修满（防腐蚀/侵蚀） |
+| **附魔保护** | 恢复被禁用的附魔（防 dispell） |
+| **物品解封** | 自动解封被封印的物品（防 ragnarok） |
+| **效果反射** | 怪物施加的负面效果反弹回攻击者自身（5秒内有效） |
+| **反伤** | 倍率可调，将伤害反射为魔法+爆炸伤害，攻击者着火+闪电 |
 
-### ⑦ Maid Reflect Bauble — 女仆反伤护符
+### 可配置功能（右键空气打开 GUI）
 
-**获取方式**：❌ 无配方，仅 `/give @p tlmchestcompat:maid_reflect_bauble` 或创造模式
+| 功能 | 默认 | 范围 | 说明 |
+|------|------|------|------|
+| **飞行** | ON | ON/OFF | 创造模式飞行（非创造下也能飞） |
+| **飞行速度** | 1.0x | 0.5x ~ 50x | 调节飞行速度 |
+| **缓降** | OFF | ON/OFF | 慢落效果 |
+| **夜视** | OFF | ON/OFF | 夜视效果 |
+| **闪电** | ON | ON/OFF | 反伤时劈雷 |
+| **反伤倍率** | 1.0x | 0x ~ 50x | 反伤伤害倍率 |
+| **水上行走** | OFF | ON/OFF | 水中不下沉 + 海豚加速 |
+| **岩浆行走** | OFF | ON/OFF | 岩浆中不下沉 |
+| **地面速度** | 1.0x | 0.5x ~ 50x | 地面移动速度倍率 |
 
-**佩戴位置**：女仆饰品槽
+### 兼容性
 
-| 功能 | 说明 |
-|---|---|
-| **完全免伤** | 取消所有伤害包括 `/kill` |
-| **负面免疫** | 每 tick 清除 11 种 DEBUFF（同玩家无敌饰品） |
-| **抗击退** | 100% 抗击退（每 tick 强制） |
-| **右键空气** | 打开倍率配置界面（0x~10x，步进 0.5，默认 1x） |
-| **反伤机制** | 倍率 > 0 时，将所受伤害 × 倍率反伤为魔法伤害 + 攻击者着火（倍率 × 2 秒） |
-| **全功能包含** | ✅ Kill不死护符 + ✅ 状态免疫护符 的完整功能，无需再装备这两者 |
+| 模组 | 防护 |
+|------|------|
+| **L2Hostility** | 全防护：所有效果清除 + 反射、装备耐久/附魔/封印恢复 |
+| **L2Complements** | flame/ice/curse/stone_cage 效果清除 |
+| **Youkai-Homecoming** | 弹幕伤害取消，全免疫 |
+| **任何通过 `hurt()` 造成伤害的模组** | 完全免疫 |
 
-### SopChestExtension (Wireless IO)
-- Registers Sophisticated Backpacks/Core blocks as valid chest types for TLM's Wireless IO system using `@LittleMaidExtension` and `IChestType`.
+## 命令
 
-### HUD Overlay
-- **Always visible**: Shows TPS, FPS, real computer time, and config info even without a maid nearby.
-- **When maid detected**: Shows the tracked or nearest maid's name, HP bar, armor value, and eat count.
-- **Tracking**: Scans a maid with the Info Scanner → auto-tracks that maid. Toggle via [Track] button in the scanner GUI.
-- **Configuration**: Right-click air with Info Scanner → HUD settings.
-  - ON/OFF toggle
-  - 5 position presets (Top-Left, Top-Center, Top-Right, Bottom-Left, Bottom-Right)
-  - Scale (0.5x ~ 2.0x)
-  - Opacity (0% ~ 100%)
-  - Update interval (3s ~ 600s)
-  - X/Y offset (-200 ~ 200)
-
-### Slot Locking
-- Lock specific slots in the maid's 36-slot inventory to prevent them from being stored by Backpack Storage Core or Storage Marker.
-- **Config**: Info Scanner GUI → [Slot] button → 6x6 grid → click to toggle lock.
-- **Stored on**: The maid's `persistentData` (shared between both baubles).
-- **Security**: Only the owner, creative mode players, or OP level 2+ can modify locks.
-- **Not affected**: Wireless IO has its own independent slot locking.
-
-### Commands (OP level 2)
-
-| Command | Description |
-|---|---|
-| `/maidadd <attr> <value> [uuid]` | Add attribute value to nearest/specified maid |
-| `/maidaddslot <slotType> [count]` | Add permanent Curios slot (default 1) |
-| `/maidaddslot <slotType> near <range> [count]` | Add slots to nearest maid within range |
-| `/maidaddslot <slotType> <uuid> [count]` | Add slots to specified maid |
-
-Supported attributes: `hp`, `armor`, `tough`, `dmg`, `speed`, `reach`, `dig`, `resist`, `explosion`, `thorns`, `crit`, `regen`
-
-### Maid Priority Chain
 ```
-Backpack Core + Backpack in back slot (highest priority)
-  ↓ (backpack full / no backpack)
-Storage Marker bound container
-  ↓ (container full / no binding)
-Items stay in maid inventory (TLM handles overflow)
+/give @p fundationbufull:player_immortal_bauble
 ```
 
-### Maid AI Item Access
-The mod listens to `MaidRequestItemEvent` — when the maid's AI needs items (seeds for farming, arrows for archery, etc.) and can't find them in inventory, the mod automatically pulls them from:
-1. The Sophisticated Backpack in the back slot (if Backpack Storage Core is equipped)
-2. The bound container (if Storage Marker is equipped)
+## 构建
 
-Items are pulled on demand — no polling, no waste.
-
-## KubeJS Server Scripts
-
-The mod includes companion KubeJS scripts (place in `kubejs/server_scripts/`):
-
-### `maid_food_stats.js`
-- When a maid eats food, randomly increases 1 of 11 growth attributes (HP, Armor, Toughness, Damage, Speed, Reach, Dig, Resist, Explosion, Thorns, Crit, Regen).
-- Restores XP if the maid's owner is online.
-- If the maid has no owner, stats are saved to the maid's persistent data for later assignment when claimed.
-
-### `maid_immortal.js`
-- On maid spawn, checks if the maid's name contains "灵" (Ling). If so, adds permanent immunity buffs (Saturation IV, Regeneration IV, Absorption IV, Resistance IV) that reapply every 5 seconds.
-- When such a maid takes damage, she regains full health and heals nearby players within 10 blocks.
-
-### `maid_curios_slots.js`
-- `/maidcurios reload` — Reloads slot config from a JSON file (`kubejs/assets/curios/`).
-- `/maidcurios add <slotType> [count]` — Adds permanent slots to the nearest maid.
-- **Sneak + right-click** a maid with any item to cycle through Curios slot types and auto-add one slot.
-
-## Dependencies
-
-- [Minecraft Forge](https://files.minecraftforge.net/) 47.3.33+
-- [Touhou Little Maid](https://www.curseforge.com/minecraft/mc-mods/touhou-little-maid) 1.5.3+
-- [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) 5.14.1+
-- [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks) (optional)
-
-## Building
-
-Requirements: JDK 17, Gradle 7.6.3 (wrapper included)
+JDK 17、Gradle 7.6.3（wrapper 已包含）
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
-$env:Path = "C:\Program Files\Java\jdk-17\bin;$env:Path"
 .\gradlew.bat build
 ```
 
-Output: `build/libs/tlmchestcompat-1.0.0.jar`
+输出：`build/libs/fundationbufull-1.0.0.jar`
 
-## Credits & References
+## 依赖
 
-- [TartaricAcid](https://github.com/TartaricAcid) for Touhou Little Maid — `@LittleMaidExtension`, `IMaidBauble`, `MaidRequestItemEvent`, Wireless IO slot locking
-- [TheIllusiveC4](https://github.com/TheIllusiveC4) for Curios API — `ICurioItem`, slot types, player curios integration
-- [P3pp3rF1y](https://github.com/P3pp3rF1y) for Sophisticated Backpacks/Core — backpack inventory capability
-- [yimeng261](https://github.com/yimeng261) for Touhou Little Maid Spell — reference for `@LittleMaidExtension` registration pattern and bauble structure
+- [Minecraft Forge](https://files.minecraftforge.net/) 47.3.33+
+- [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) 5.14.1+
+
+所有 L2Hostility/Youkai-Homecoming/L2Complements 防护均为**软依赖**——无需安装这些模组也能正常使用，没装时对应防护代码自动跳过。
+
+## 许可
+
+MIT License
